@@ -1,1 +1,1 @@
-Welcome to the k3 wiki!
+Welcome to the Hail wiki!

@@ -1,4 +1,4 @@
-The Intel/Spark cluster has 4 nodes: cloudera, dataflow01, dataflow02, dataflow03.  cloudera is a (small) control node, you shouldn't use it directly.  The dataflow nodes are the (big) worker nodes.  To work with Hadoop on the cluster you should log into one of the dataflow nodes. The dataflow nodes are only visible from the Broad or are using VPN.
+The Intel/Spark cluster has 5 worker nodes: dataflow01-05, and a (small) control node: clouder.  You shouldn't use cloudera directly.  The dataflow nodes are the (big) worker nodes.  To work with Hadoop on the cluster you should log into one of the dataflow nodes. The dataflow nodes are only visible from the Broad or are using VPN.
 
 Hadoop is a distributed file system that handles sharding across multiple computers automatically.  It has its own directory structure.  Your home directory on Hadoop is `/user/id`, where `id` is your Broad username.
 

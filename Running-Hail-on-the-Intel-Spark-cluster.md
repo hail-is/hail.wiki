@@ -1,10 +1,10 @@
-To run Hail on the Intel/Spark cluster, simply add `/psych/genetics_data/working/cseed` to your PATH and on one of the dataflowXX nodes, run:
+To run Hail on the Intel/Spark cluster, simply add `/psych/genetics_data/working/cseed` to your PATH and run:
 
 ```
 $ hail args...
 ```
 
-where `args...` is a list of hail commands and options.
+on one of the dataflowXX nodes, where `args...` is a list of hail commands and options.
 
 Note: there is a problem with dataflow04-05, so run hail from dataflow01-03.
 

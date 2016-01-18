@@ -1,3 +1,5 @@
+Warning: Python3 conflicts with the system python (python2) when submitting Spark jobs.  If you load a python3 package by default, you can unload it with "unuse".
+
 To run Hail on the Intel/Spark cluster, simply add `/psych/genetics_data/working/cseed` to your PATH and run:
 
 ```

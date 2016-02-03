@@ -38,4 +38,4 @@ $ hail import -i /user/me/file.vcf.bgz splitmulti write -o /user/me/file.vds
 $ hail read -i /user/me/file.vds count
 ```
 
-For more on running Hail on the Spark/Intel cluster, see [[Running Hail on the Intel Spark cluster]] and the [Hail README](https://github.com/broadinstitute/hail/blob/master/README.md)
+For more on running Hail on the Spark/Intel cluster, see [[Running Hail on the Intel Spark cluster]] and the [Hail README](https://github.com/broadinstitute/hail/blob/master/README.md).

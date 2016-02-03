@@ -10,7 +10,7 @@ on one of the dataflowXX nodes, where `args...` is a list of hail commands and o
 
 To get a list of Hail commands, use `-h`.  To get documentation for a command, e.g., `read`, use `read -h`.
 
-Note: all file names refer to the Hadoop filesystem.
+Note: all file names refer to the Hadoop filesystem.  To refer to a UNIX file, use `file:///path/to/file`.
 
 The Hail jar is installed at `/psych/genetics_data/working/cseed/hail-all-spark.jar`.  The `hail` uses the `spark-submit` command to submit a Spark job.  The recommended `spark-submit` command is:
 

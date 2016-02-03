@@ -20,6 +20,8 @@ $ gradle clean && gradle test
 Fourth, run the tests against the Intel/Spark cluster.
 
 ```
+$ dfs -rm -r /user/cseed/src/test/resources
+$ hdfs dfs -put src/test/resources /user/cseed/src/test
 $ gradle shadowTestJar
 $ spark-submit --conf spark.driver.maxResultSize=8g --driver-memory 25g --executor-memory 100g --num-executors 5 --executor-cores 45 --class org.testng.TestNG ./build/libs/hail-all-spark-test.jar ./testng.xml
 ```

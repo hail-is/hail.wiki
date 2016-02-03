@@ -3,7 +3,7 @@
 ```
 $ ssh dataflow04
 ```
-2 . Add `/psych/genetics_data/working/cseed` to your path:
+1 Add `/psych/genetics_data/working/cseed` to your path:
 
 ```
 $ export PATH=$PATH:/psych/genetics_data/working/cseed

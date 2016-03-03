@@ -17,7 +17,7 @@ $ git clone git@github.com:broadinstitute/hail.git
 $ cd hail
 ```
 
-Checkout the branch of interest. Make sure you are using Java 1.8. On the Broad cluster, type `Use Java-1.8`.
+Checkout the branch of interest. Make sure you are using Java 1.8. On the Broad cluster, type `use Java-1.8`.
 
 * Build the Hail jar (from inside the `hail` directory):
 

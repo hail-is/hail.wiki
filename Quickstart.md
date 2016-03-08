@@ -6,7 +6,7 @@ $ ssh dataflow04
 - Add `/psych/genetics_data/working/cseed` to your path:
 
 ```
-$ export PATH=$PATH:/psych/genetics_data/working/cseed
+$ export PATH=$PATH:/psych/genetics_data/working/cseed/bin
 ```
 
 You should now be able to run Hail:

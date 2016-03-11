@@ -3,7 +3,7 @@
 ```
 $ ssh dataflow04
 ```
-- Add `/psych/genetics_data/working/cseed` to your path:
+- Add `/psych/genetics_data/working/cseed/bin` to your path:
 
 ```
 $ export PATH=$PATH:/psych/genetics_data/working/cseed/bin
@@ -26,7 +26,7 @@ For more information on the Hadoop filesystem, see [[Interacting with Hadoop on 
 - Convert your VCF to a VDS, Hail's preferred format:
 
 ```
-$ hail import -i /user/me/file.vcf.bgz splitmulti write -o /user/me/file.vds
+$ hail importvcf /user/me/file.vcf.bgz splitmulti write -o /user/me/file.vds
 ```
 - Use Hail!  A trivial example:
 

@@ -12,7 +12,6 @@ You can do most actions either from the console or the command line tools.  Most
 1. Create a Dataproc cluster.
 
 1. Submit a Hail job against the cluster, for example:
-
 ```
 $ gcloud dataproc jobs submit spark --cluster <clustername> --jar gs://hail-common/hail-all-spark-004ae13.jar --class org.broadinstitute.hail.driver.Main args...
 ```

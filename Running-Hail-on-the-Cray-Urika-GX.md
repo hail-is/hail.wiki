@@ -1,6 +1,6 @@
 ## Running Hail on the Urika-GX machine on loan to Broad
 
-This machine is visible within the broad network, so it can be accessed by `ssh` from the Broad internal wireless or from the cluster login nodes `gold`, `silver`, and `platinum`.  Its name on the network is `cray`.  Before you can access it, you need a separate username/password -- email BITS to get set up with these.
+This machine is visible within the broad network, so it can be accessed by `ssh` from the Broad internal wireless or from the cluster login nodes `gold`, `silver`, and `platinum`.  Its name on the network is `cray1`.  Before you can access it, you need a separate username/password -- email BITS to get set up with these.  Just ask for "a Cray Urika account", and they'll set you up with the rest.
 
 ### Setup 
 Once you've gotten access, there are a few things to do:

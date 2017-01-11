@@ -166,7 +166,6 @@ The 1000 Genomes Super-Population codings are:
 
 We'll first build up a list of annotation expressions, evaluate them on the dataset, and finally print the resulting global annotations.
 
-```
     >>> expressions = [ 
     >>>   'global.populations = samples.map(s => sa.pheno.Population).collect().toSet',
     >>>   'global.superPopulations = samples.map(s => sa.pheno.SuperPopulation).collect().toSet',
@@ -174,7 +173,6 @@ We'll first build up a list of annotation expressions, evaluate them on the data
     >>>   'global.nControls = samples.filter(s => !sa.pheno.PurpleHair).count()',
     >>>   'global.nSamples = samples.count()' ]
     >>> vds.annotate_global_expr_by_sample(expressions).show_globals()
-```    
 
 <pre class="tutorial output" style="color: red">
 Global annotations: `global' = {

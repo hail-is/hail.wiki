@@ -145,7 +145,8 @@ This method also takes an option `genotypes`, which can compute total call rate 
     >>> vds.count(genotypes=True)
     
 <pre class="tutorial output" style="color: red">
-Out[8]: {u'nGenotypes': 27786135L, u'nVariants': 10961L, u'nSamples': 2535, u'nCalled': 27417806L, u'callRate': 98.6744144156789}</pre>
+Out[8]: {u'nGenotypes': 27786135L, u'nVariants': 10961L, u'nSamples': 2535, u'nCalled': 27417806L, u'callRate': 98.6744144156789}
+</pre>
 
 Note that the call rate is around 98.7% -- this will be revisited soon.  
 
@@ -164,7 +165,8 @@ The 1000 Genomes Super-Population codings are:
   - EAS = East Asian
 
 We'll first build up a list of annotation expressions, evaluate them on the dataset, and finally print the resulting global annotations.
- 
+
+```
     >>> expressions = [ 
     >>>   'global.populations = samples.map(s => sa.pheno.Population).collect().toSet',
     >>>   'global.superPopulations = samples.map(s => sa.pheno.SuperPopulation).collect().toSet',
@@ -172,7 +174,8 @@ We'll first build up a list of annotation expressions, evaluate them on the data
     >>>   'global.nControls = samples.filter(s => !sa.pheno.PurpleHair).count()',
     >>>   'global.nSamples = samples.count()' ]
     >>> vds.annotate_global_expr_by_sample(expressions).show_globals()
-    
+```    
+
 <pre class="tutorial output" style="color: red">
 Global annotations: `global' = {
   "populations" : [ "MSL", "GIH", "ASW", "JPT", "KHV", "CEU", "STU", "CDX", "BEB", "PUR", "ITU", "CLM", "GWD", "TSI", "ESN", "IBS", "PEL", "ACB", "YRI", "PJL", "CHS", "MXL", "CHB", "LWK", "FIN", "GBR" ],

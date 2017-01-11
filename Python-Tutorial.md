@@ -5,14 +5,6 @@ The dataset is thoroughly described in [A global reference for human genetic var
 The original data was down sampled to approximately 10,000 variants consisting of both rare and common variants. 
 Sample information (population, super-population, sex) was obtained from the [1000 Genomes website](http://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/working/20130606_sample_info/20130606_sample_info.xlsx).
 
-## Setup
-
-This tutorial can be done in two different ways: 
-
- - [Jupyter/iPython Notebook](http://jupyter.readthedocs.io/en/latest/)
- - Manually copying commands into a terminal window
- 
-
 ### Prerequisites
 
 (1) Read the [Overview page](overview.html) in the Documentation
@@ -23,28 +15,8 @@ This tutorial can be done in two different ways:
   - [Java 1.8](https://www.google.com/search?q=download+java+8+jdk) (use `java -version` to see which version you currently have.  )
   - [Anaconda2 with Python 2.7](https://www.continuum.io/downloads)
   - [Spark 2.0.2](https://spark.apache.org/downloads.html)
-
-### Optional -- Install Jupyter/iPython Notebook
- 
-(1) Install [Jupyter](http://jupyter.readthedocs.io/en/latest/install.html).         
-             
-(2) Download a tarball containing the Jupyter/iPython Notebook file using [wget](https://www.google.com/search?q=install+wget) or [curl](https://www.google.com/search?q=install+curl).
-
-```
-wget https://hail.is/Hail_Tutorial-v1.tgz
-```
-
-(3) Decompress the tarball using [tar](https://www.google.com/search?q=decompress+tarball)
-
-```
-tar -xvzf Hail_Tutorial-v1.tgz
-```
-
-(4) Open Jupyter from the command line which will open a new browser window. You should see a notebook loaded with the tutorial.     
-    
-```
-jupyter notebook --no-mathjax Hail_Tutorial-v1.ipynb
-```
+  
+If you are setting up a fresh Linux VM with Ubuntu installed (e.g. GCP or AWS), [this wiki](https://github.com/hail-is/hail/wiki/Install-Hail-dependencies-on-a-fresh-Ubuntu-VM) may help.
 
 ### Download and Install Hail    
 

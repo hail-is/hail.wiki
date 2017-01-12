@@ -173,7 +173,7 @@ We'll first build up a list of annotation expressions, evaluate them on the data
     >>>   'global.nControls = samples.filter(s => !sa.pheno.PurpleHair).count()',
     >>>   'global.nSamples = samples.count()' ]
     >>> vds.annotate_global_expr_by_sample(expressions).show_globals()
-
+    
 <pre class="tutorial output" style="color: red">
 Global annotations: `global' = {
   "populations" : [ "MSL", "GIH", "ASW", "JPT", "KHV", "CEU", "STU", "CDX", "BEB", "PUR", "ITU", "CLM", "GWD", "TSI", "ESN", "IBS", "PEL", "ACB", "YRI", "PJL", "CHS", "MXL", "CHB", "LWK", "FIN", "GBR" ],
@@ -303,7 +303,7 @@ Global annotations: `global' = {
 
 #### Filter Variants
 
-We now have `filtered_vds_3`, a VDS where both poor-performing genotypes and samples have been removed.  We can start exploring variant metrics using the `variant_qc` method, which computes generates QC summary statistics as annotations per variant.  We will also export these annotations to a text file.
+We now have `filtered_vds_3`, a VDS where both poor-performing genotypes and samples have been removed. We can start exploring variant metrics using the `variant_qc` method, which computes generates QC summary statistics as annotations per variant. We will also export these annotations to a text file.
 
 We use the string `va.qc.*` to specify that all annotations in the struct `va.qc` should be included as columns. We could also have written the export expression above as `Variant = v, va.qc.*` in which case the Variant column would have the form "Chrom:Pos:Ref:Alt".
 
@@ -403,7 +403,7 @@ However, after variant QC, the number of X chromosome variants went from 273 to 
 
     >>> final_filtered_vds.filter_variants_expr('v.contig == "X"').num_variants()
 
-This happened because the HWE p-values for the X chromosome should not include male samples in the calculation as they only have two possible genotypes (HomRef or HomVar). We're going to have to go back to the pre-hwe-filtered `filtered_vds_3` and modify how we calculate HWE. We use a conditional expression so that when a variant is on the X chromosome, we only include female samples in the calculation.  We can also use the same `hwe_filter_expression` from above.
+This happened because the HWE p-values for the X chromosome should not include male samples in the calculation as they only have two possible genotypes (HomRef or HomVar). We're going to have to go back to the pre-hwe-filtered `filtered_vds_3` and modify how we calculate HWE. We use a conditional expression so that when a variant is on the X chromosome, we only include female samples in the calculation. We can also use the same `hwe_filter_expression` from above.
 
     >>> sex_aware_hwe_exprs = [ 
     >>>      '''va.hweByPop.hweEUR = 
@@ -450,3 +450,86 @@ We can then create a new sample annotation (`sa.sexcheck`) which compares whethe
     >>> sex_check_passes = sex_check_vds.filter_samples_expr('sa.sexcheck').num_samples()
     >>> print 'total samples: %s' % total_samples
     >>> print 'sex_check_passes: %s' % sex_check_passes
+    
+We removed 567 samples where the genetic sex does not match the reported sex. This is an extremely high sex check failure rate! To figure out why this happened, we can use a Hail expression to look at the values that `sa.sexcheck` takes.
+
+    >>> sex_check_vds.annotate_global_expr_by_sample(
+    >>>     'global.sexcheckCounter = samples.map(s => sa.sexcheck).counter()').show_globals()
+
+Aha! While we only have 3 'false' sexcheck values (which means that the samples were imputed as male but reported as female, or the reverse), we have 564 missing sexcheck values. Since `pheno.isFemale` is never missing (see the sample annotations file), this means that there were 564 samples that could not be imputed as male or female. This is probably because our vcf has so few variants -- ~200 variants is not sufficient to impute reliably. Instead of filtering out samples whose sexcheck is missing, we should probably keep them. We can write a filter expression that does this:
+ 
+    >>> sex_check_filtered_vds = sex_check_vds.filter_samples_expr('sa.sexcheck || isMissing(sa.sexcheck)').persist()
+    >>> print 'samples after filter: %s' % sex_check_filtered_vds.num_samples()
+
+## PCA
+
+To account for population stratification in association testing, we use principal component analysis to compute covariates that are proxies for genetic similarity.
+For PCA to work, we need an independent set of SNPs. The text file **purcell5k.interval_list** contains a list of independent variants.
+To calculate principal components, we first use the `filter_variants_intervals` method to only keep SNPs from the **purcell5k.interval_list**. Next, we use the `pca` method to calculate the first 10 principal components. The results are stored in sample annotations rooted by the `scores` parameter. Lastly, we export the sample annotations to a text file so that we can plot the principal components and color the points by their population group.
+
+    >>> pca_vds = (sex_check_filtered_vds.filter_variants_intervals('purcell5k.interval_list')
+    >>>     .pca(scores='sa.pca'))
+    >>> pca_vds.export_samples('pcaPlusPopulation.tsv', 
+    >>>     'Sample=s, SuperPopulation=sa.pheno.SuperPopulation,'
+    >>>     'Population=sa.pheno.Population, sa.pca.*')
+
+Here are some examples plotted using R:
+<img src="test.pcaPlot.png">
+
+## Association Testing
+
+Now that we have a QC'd dataset with principal components calculated and phenotype information added, we can test for an association between the genetic variants and the phenotypes of PurpleHair (dichotomous) and CaffeineConsumption (continuous).
+
+#### Linear Regression with Covariates
+
+We are going to run linear regression on the `sex_check_filtered_vds` VDS. First, we will filter out variants with a minor allele frequency less than 5% (also include 95% as it's possible for the minor allele to be the reference allele). Next, we use the `linreg` method, specifying the response variable `y` to be the sample annotation for CaffeineConsumption `sa.pheno.CaffeineConsumption`. We also define 4 covariates to correct for: `sa.pca.PC1`, `sa.pca.PC2`, `sa.pca.PC3`, `sa.pheno.isFemale`. The results of linear regression are stored as variant annotations and can be accessed with the root name `va.linreg`. Lastly we export these results to a text file for making a Q-Q plot in R.
+
+    >>> analysis_ready_vds = (sex_check_filtered_vds
+    >>>     .filter_variants_expr('va.qc.AF > 0.05 && va.qc.AF < 0.95')
+    >>>     .annotate_samples_vds(pca_vds, code='sa.pca = vds.pca'))
+    >>> (analysis_ready_vds
+    >>>     .linreg('sa.pheno.CaffeineConsumption', 
+    >>>             covariates='sa.pca.PC1, sa.pca.PC2, sa.pca.PC3, sa.pheno.isFemale')
+    >>>     .export_variants('linreg.tsv', 'Variant=v, va.linreg.*'))
+    
+<img src="test.linreg.qq.png">
+
+#### Logistic Regression with Covariates
+
+We can start from our `analysis_read_vds` once again. The logistic regression method is similar, but it also takes a test type argument. We will use the Wald test.
+
+    >>> (analysis_ready_vds
+    >>>     .logreg(test='wald', y='sa.pheno.PurpleHair',
+    >>>             covariates='sa.pca.PC1, sa.pca.PC2, sa.pca.PC3, sa.pheno.isFemale')
+    >>>     .export_variants('logreg.tsv', 'Variant=v, PVAL = va.logreg.wald.pval'))
+
+<img src="test.logreg.qq.png">
+
+#### Fisher's Exact Test for Rare Variants
+
+We'll start with `sex_check_filtered_vds` here (our `analysis_ready_vds` isn't so analysis-ready for rare variant tests because we filtered them all out!). This time we will filter out common variants with a minor allele frequency greater than 5% and less than 95%, so we're left with rare variants. Next we will annotate variants with 4 metrics about the aggregate statistics of the samples at each position. These new variant annotations can be used as inputs to the `fet`, or Fisher Exact Test, function which takes 4 integers representing a 2x2 contingency table. We define the output of the [`fet`](reference.html#fet) function will go into the variant annotations keyed by `va.fet`.
+Lastly, we export the results to a text file and make a Q-Q plot in R. 
+
+    >>> rare_variant_annotations = [
+    >>>     '''va.minorCase = 
+    >>>         gs.filter(g => sa.pheno.PurpleHair && g.isHet).count() +
+    >>>         2 * gs.filter(g => sa.pheno.PurpleHair && g.isHomVar).count()''',
+    >>>     '''va.minorControl = 
+    >>>         gs.filter(g => !sa.pheno.PurpleHair && g.isHet).count() + 
+    >>>         2 * gs.filter(g => !sa.pheno.PurpleHair && g.isHomVar).count()''',
+    >>>     '''va.majorCase = 
+    >>>         gs.filter(g => sa.pheno.PurpleHair && g.isHet).count() +
+    >>>         2 * gs.filter(g => sa.pheno.PurpleHair && g.isHomRef).count()''',
+    >>>     '''va.majorControl = 
+    >>>         gs.filter(g => !sa.pheno.PurpleHair && g.isHet).count() +
+    >>>         2 * gs.filter(g => !sa.pheno.PurpleHair && g.isHomRef).count()''' ]
+    >>>
+    >>> (sex_check_filtered_vds
+    >>>     .filter_variants_expr('va.qc.AF <= 0.05 || va.qc.AF >= 0.95')
+    >>>     .annotate_variants_expr(rare_variant_annotations)
+    >>>     .annotate_variants_expr('''va.fet = 
+    >>>                                 fet(va.minorCase.toInt, va.minorControl.toInt,
+    >>>                                     va.majorCase.toInt, va.majorControl.toInt)''')
+    >>>     .export_variants('fisherExactTest.tsv', 'Variant = v, va.fet.*'))
+
+<img src="test.fet.qq.png">

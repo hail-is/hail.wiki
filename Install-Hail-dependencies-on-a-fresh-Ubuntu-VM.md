@@ -1,6 +1,6 @@
 ```
-sudo apt-get install git-all
-sudo apt-get install openjdk-8-jdk
+sudo apt-get -y install git-all
+sudo apt-get -y install openjdk-8-jdk
 wget http://d3kbcqa49mib13.cloudfront.net/spark-2.0.2-bin-hadoop2.7.tgz && tar --get -f spark-2.0.2-bin-hadoop2.7.tgz 
 wget https://storage.googleapis.com/hail-tutorial/Hail_Tutorial_Data-v1.tgz && tar --get -f Hail_Tutorial_Data-v1.tgz --strip 1
 wget https://repo.continuum.io/archive/Anaconda2-4.2.0-Linux-x86_64.sh && bash Anaconda2-4.2.0-Linux-x86_64.sh
